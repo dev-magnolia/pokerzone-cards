@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cardHtml } from "../src/dom/index.ts";
-import { comparePokerHands, getBestHand, getWinChances, parseCardList, type HandComparison } from "../src/hands/index.ts";
+import { comparePokerHands, getBestHand, getBestOmahaHand, getWinChances, parseCardList, type HandComparison } from "../src/hands/index.ts";
 import { getHandReplay, HandReplay } from "../src/replay/index.tsx";
 
 const list = (text: string) => parseCardList(text)!;
@@ -32,6 +32,23 @@ test("hands: Short Deck, twice the same card, not a card", () => {
 test("hands: exact chances add up to 100", () => {
   const { a, b } = getWinChances(list("Ah As"), list("8s 7s"), list("Ad 9s 6s"));
   assert.ok(a > 50 && Math.abs(a + b - 100) < 0.01);
+});
+
+test("hands: Omaha plays exactly two cards of the hand and three of the board", () => {
+  const omaha = (hand: string, board: string) => getBestOmahaHand(list(hand), list(board)).cards;
+  // One heart in hand and four on the board: no flush, the pair of kings stays
+  assert.deepEqual(omaha("Ah Kd Qs 3c", "Kh 9h 6h 2h Jc").slice(0, 2).sort(), ["Kd", "Kh"]);
+  // Four aces in hand play as two, and a full house on the board as three of it
+  assert.equal(compare("Ah As Ac Ad", "Kd Qd 7s 6s", "Kh Qs 2c 3d 8h").b.category, "Two pair");
+  assert.equal(compare("Ah Qs 5d 4c", "Jd Th 8s 6c", "Kh Ks Kd 7s 7d").a.category, "Three of a kind");
+  // One ten does not make the straight of the board; two cards do
+  const straight = compare("Ts 2c 3d 4h", "Tc Jd Kd Kc", "9h 8d 7s 6c Ah");
+  assert.equal(straight.winner, "b");
+  assert.equal(straight.b.category, "Straight");
+  assert.equal(straight.a.category, "High card");
+  assert.equal(typeof comparePokerHands(list("Ah As Kd Kc"), list("Qh Qs"), list("2c 3c 4c")), "string");
+  const { a, b } = getWinChances(list("As Ah Kd Qc"), list("Js Th 7d 6c"), list("9s 8h 2d"));
+  assert.ok(Math.abs(a + b - 100) < 0.01 && b > 50);
 });
 
 test("cards: 10 for T, and the compact faces", () => {

@@ -23,7 +23,7 @@ The build runs on install (`prepare`). React (≥ 19) is an optional peer depend
 | --- | --- | --- |
 | `@pokerzon/cards` | Core: notation, formatting, helpers, colours, labels | nothing |
 | `@pokerzon/cards/react` | `Card`, `MiniCard`, `CardBack`, `Hand`, `Board`, `FlipCard`, `CardText`, `InlineCard`, `CardsProvider`, `CardsSprite`, `useCardsSettings`, `useCopyHand` | React ≥ 19 |
-| `@pokerzon/cards/hands` | Which hand wins: `comparePokerHands`, `getBestHand`, `getWinChances`, `parseCardList` | nothing |
+| `@pokerzon/cards/hands` | Which hand wins: `comparePokerHands`, `getBestHand`, `getBestOmahaHand`, `getWinChances`, `parseCardList` | nothing |
 | `@pokerzon/cards/replay` | `HandReplay`: a hand to click through (styles: `@pokerzon/cards/replay.css`) | React ≥ 19 |
 | `@pokerzon/cards/svg` | `renderCardSvg`, `renderMiniSvg`, `renderSuitSvg`, `renderBackSvg`, `backFile`; the path data | — |
 | `@pokerzon/cards/dom` | `renderToHtml`, `renderCardsIn`, `defineCardElements`, `cardHtml` …, `installCopyHandler` | — |
@@ -151,6 +151,7 @@ import { comparePokerHands, getWinChances, parseCardList } from "@pokerzon/cards
 comparePokerHands(["Ah", "Kd"], ["As", "Qc"], ["Ad", "9s", "6h", "3c", "2s"]);
 // { winner: "a", reason: "... the kicker decides: king against queen.", deciding: { a: ["Kd"], b: ["Qc"] }, ... }
 comparePokerHands(handA, handB, board, true);          // Short Deck: a flush beats a full house
+comparePokerHands(fourCards, fourOthers, board);       // Omaha: exactly two of the hand, three of the board
 getWinChances(["Ah", "As"], ["8s", "7s"], ["Ad", "9s", "6s"]); // exact, from the flop on: { a, b } in percent
 ```
 
