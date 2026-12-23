@@ -1,6 +1,7 @@
 /**
  * @pokerzon/cards/hands: which hand wins. High poker, the best five of five to seven cards, also with the
- * Short Deck order, and Omaha: with four cards in hand, exactly two of them play with three of the board. A card here is its letter form, "Ah" (`parseCardList` reads it from text).
+ * Short Deck order. And Omaha: with four cards in hand, exactly two of them play with three of the board.
+ * A card here is its letter form, "Ah" (`parseCardList` reads it from text).
  */
 const RANKS = "23456789TJQKA";
 const SUITS = "shdc";
