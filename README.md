@@ -23,7 +23,7 @@ The build runs on install (`prepare`). React (≥ 19) is an optional peer depend
 | --- | --- | --- |
 | `@pokerzon/cards` | Core: notation, formatting, helpers, colours, labels | nothing |
 | `@pokerzon/cards/react` | `Card`, `MiniCard`, `CardBack`, `Hand`, `Board`, `FlipCard`, `CardText`, `InlineCard`, `CardsProvider`, `CardsSprite`, `useCardsSettings`, `useCopyHand` | React ≥ 19 |
-| `@pokerzon/cards/hands` | Which hand wins: `comparePokerHands`, `getBestHand`, `getBestOmahaHand`, `getWinChances`, `parseCardList` | nothing |
+| `@pokerzon/cards/hands` | Which hand wins: `comparePokerHands`, `getBestHand`, `getBestOmahaHand`, `getWinChances`, `parseCardList`; the low games: `compareLowHands`, `getBestLowHand`, `getBestOmahaLowHand` | nothing |
 | `@pokerzon/cards/replay` | `HandReplay`: a hand to click through (styles: `@pokerzon/cards/replay.css`) | React ≥ 19 |
 | `@pokerzon/cards/svg` | `renderCardSvg`, `renderMiniSvg`, `renderSuitSvg`, `renderBackSvg`, `backFile`; the path data | — |
 | `@pokerzon/cards/dom` | `renderToHtml`, `renderCardsIn`, `defineCardElements`, `cardHtml` …, `installCopyHandler` | — |
@@ -153,6 +153,10 @@ comparePokerHands(["Ah", "Kd"], ["As", "Qc"], ["Ad", "9s", "6h", "3c", "2s"]);
 comparePokerHands(handA, handB, board, true);          // Short Deck: a flush beats a full house
 comparePokerHands(fourCards, fourOthers, board);       // Omaha: exactly two of the hand, three of the board
 getWinChances(["Ah", "As"], ["8s", "7s"], ["Ad", "9s", "6s"]); // exact, from the flop on: { a, b } in percent
+
+// The low hand wins: "badugi", "2-7", "a-5" (Razz) or "8-or-better"
+compareLowHands(handA, handB, "badugi");               // { winner, a: { name, cards }, b, reason, deciding }
+getBestOmahaLowHand(fourCards, board);                 // the low half in Omaha Hi-Lo, or null
 ```
 
 An error (a card twice, the wrong number of cards) comes back as a string.
