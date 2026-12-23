@@ -9,9 +9,9 @@ import { cardKey } from "../core/format.ts";
 import { getWinChances, replayHoldemHand } from "../hands/index.ts";
 import { backNode, cardNode } from "../markup/cards.ts";
 import { toReact } from "../react/to-react.tsx";
-import { ReplayPlayer, type ReplayLabels } from "./player.tsx";
+import { ReplayPlayer, type ReplayLabels, type ReplayPlayerProps } from "./player.tsx";
 
-export type { ReplayLabels };
+export type { ReplayLabels, ReplayPlayerProps };
 
 const STEPS = ["Preflop", "Flop", "Turn", "River", "Showdown"] as const;
 const BOARD_SIZES = [0, 3, 4, 5, 5];
@@ -33,10 +33,13 @@ export interface HandReplayProps {
   className?: string;
 }
 
-/** `null` when it is not a hand of two players with a full board, or when a card is there twice. */
-export function HandReplay({
+/**
+ * What `ReplayPlayer` (`@pokerzon/cards/replay/player`) needs, for a site that loads the player on demand.
+ * `null` when it is not a hand of two players with a full board, or when a card is there twice.
+ */
+export function getHandReplay({
   players, board, notes = [], startStep = 0, labels, face, ten, back, deck, className,
-}: HandReplayProps) {
+}: HandReplayProps): ReplayPlayerProps | null {
   const [first, second] = players.map(({ cards }) => toCards(cards));
   const boardCards = toCards(board);
   if (players.length !== 2 || first?.length !== 2 || second?.length !== 2 || boardCards.length !== 5) return null;
@@ -56,25 +59,29 @@ export function HandReplay({
     back: toReact(backNode({ variant: back, surface: "dark" })),
   });
 
-  return (
-    <ReplayPlayer
-      className={className}
-      labels={labels}
-      isSplit={result.winner === "split"}
-      startStep={startStep}
-      steps={STEPS.map((label, i) => ({ label, note: notes[i] }))}
-      players={players.map(({ name, hidden }, i) => {
-        const side = i ? "b" : "a";
-        return {
-          name,
-          isHidden: hidden,
-          cards: (i ? second : first).map(draw),
-          isWinner: result.winner === side || result.winner === "split",
-          hands: streets.map((street) => street?.[side].category ?? null),
-          chances: chances.map((street) => street?.[side] ?? null),
-        };
-      })}
-      board={boardCards.map((card, i) => ({ ...draw(card), isInWinningHand: winning.includes(table[i]!) }))}
-    />
-  );
+  return {
+    className,
+    labels,
+    isSplit: result.winner === "split",
+    startStep,
+    steps: STEPS.map((label, i) => ({ label, note: notes[i] })),
+    players: players.map(({ name, hidden }, i) => {
+      const side = i ? "b" : "a";
+      return {
+        name,
+        isHidden: hidden,
+        cards: (i ? second : first).map(draw),
+        isWinner: result.winner === side || result.winner === "split",
+        hands: streets.map((street) => street?.[side].category ?? null),
+        chances: chances.map((street) => street?.[side] ?? null),
+      };
+    }),
+    board: boardCards.map((card, i) => ({ ...draw(card), isInWinningHand: winning.includes(table[i]!) })),
+  };
+}
+
+/** The replay, or nothing for a hand it cannot play (`getHandReplay`). */
+export function HandReplay(props: HandReplayProps) {
+  const replay = getHandReplay(props);
+  return replay && <ReplayPlayer {...replay} />;
 }

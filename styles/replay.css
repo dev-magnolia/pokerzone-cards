@@ -1,6 +1,6 @@
 /* @pokerzon/cards/replay: the hand replay (.pzr). Load it after styles.css.
    Colors: --pzr-accent and --pzr-on-accent; the rest follows the text color, so it fits a light and a dark page. */
-.pzr{--pzr-accent:#00E37C;--pzr-on-accent:#05130C;--pzr-accent-text:#04764A;--pzr-line:color-mix(in srgb,currentColor 20%,transparent);
+.pzr{position:relative;--pzr-accent:#00E37C;--pzr-on-accent:#05130C;--pzr-accent-text:#04764A;--pzr-line:color-mix(in srgb,currentColor 20%,transparent);
  --pzr-muted:color-mix(in srgb,currentColor 65%,transparent);
  container-type:inline-size;display:flex;flex-direction:column;gap:.75rem;font-size:.875rem;line-height:1.25rem}
 .pz-dark .pzr,.pzr.pz-dark{--pzr-accent-text:#00E37C}
@@ -48,12 +48,12 @@
 .pzr-controls{display:flex;align-items:center;justify-content:center;gap:.5rem}
 .pzr .pzr-previous{display:grid;place-items:center;width:2rem;height:2rem;border:1px solid var(--pzr-line);border-radius:.5rem}
 .pzr-previous:disabled{opacity:.5;cursor:default}
-.pzr-previous svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pzr-controls svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pzr-steps{display:flex}.pzr-steps button{display:block;padding:.625rem .125rem}
 .pzr-steps button::before{content:"";display:block;width:.75rem;height:.375rem;border-radius:1rem;background:var(--pzr-line);transition:background .15s}
 .pzr-steps button:hover::before{background:var(--pzr-muted)}.pzr-steps button.is-done::before{background:var(--pzr-accent)}
 @container (width>=480px){.pzr-steps button{padding-inline:.25rem}.pzr-steps button::before{width:1.75rem}}
-.pzr .pzr-next{min-width:7.5rem;height:2rem;padding:0 .75rem;border-radius:.5rem;font-weight:600;background:var(--pzr-accent);color:var(--pzr-on-accent)}
+.pzr .pzr-next{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-width:7.5rem;height:2rem;padding:0 .75rem;border-radius:.5rem;font-weight:600;background:var(--pzr-accent);color:var(--pzr-on-accent)}
 .pzr .pzr-show{align-self:center;padding:.25rem;font-size:.75rem;color:var(--pzr-muted);text-decoration:underline dotted;text-underline-offset:4px}
 .pzr-show:hover{color:inherit}
 .pzr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

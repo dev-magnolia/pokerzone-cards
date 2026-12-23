@@ -139,7 +139,9 @@ import { HandReplay } from "@pokerzon/cards/replay";
 />
 ```
 
-A Hold'em hand of two players, preflop to showdown: the deal, the made hands, the exact chances from the flop on, the winning five (or a split pot). `startStep`, `labels` (other languages), `face`, `ten`, `back` and `deck` are optional. In a Server Component the browser gets only the drawn cards and the player, not the card shapes. The colors are `--pzr-accent`, `--pzr-on-accent` and `--pzr-accent-text`; the rest follows the text color, with `.pz-dark` on an ancestor for a dark page. It returns nothing for a hand that cannot be played (a card twice, not five board cards).
+A Hold'em hand of two players, preflop to showdown: the deal, the made hands, the exact chances from the flop on, the winning five (or a split pot). `startStep`, `labels` (other languages), `face`, `ten`, `back` and `deck` are optional. In a Server Component the browser gets only the drawn cards and the player, not the card shapes. The colors are `--pzr-accent`, `--pzr-on-accent` and `--pzr-accent-text`; the rest follows the text color, with `.pz-dark` on an ancestor for a dark page. To load the player only where a hand is shown, take the props from `getHandReplay(...)` on the server and give them to a lazily imported `ReplayPlayer` (`@pokerzon/cards/replay/player`).
+
+It returns nothing for a hand that cannot be played (a card twice, not five board cards).
 
 ## Which hand wins
 

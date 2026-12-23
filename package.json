@@ -52,6 +52,10 @@
       "types": "./dist/replay/index.d.ts",
       "import": "./dist/replay/index.js"
     },
+    "./replay/player": {
+      "types": "./dist/replay/player.d.ts",
+      "import": "./dist/replay/player.js"
+    },
     "./remark": {
       "types": "./dist/plugins/remark.d.ts",
       "import": "./dist/plugins/remark.js"

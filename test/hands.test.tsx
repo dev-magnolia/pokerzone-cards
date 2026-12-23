@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cardHtml } from "../src/dom/index.ts";
 import { comparePokerHands, getBestHand, getWinChances, parseCardList, type HandComparison } from "../src/hands/index.ts";
-import { HandReplay } from "../src/replay/index.tsx";
+import { getHandReplay, HandReplay } from "../src/replay/index.tsx";
 
 const list = (text: string) => parseCardList(text)!;
 const compare = (a: string, b: string, board = "", isShortDeck = false) =>
@@ -47,5 +47,6 @@ test("replay: the server markup, a split pot and a hand it cannot play", () => {
   );
   assert.equal((html.match(/class="pzr-appear"> splits</g) ?? []).length, 2);
   assert.ok(!/wins/.test(html));
+  assert.equal(getHandReplay({ players: [{ name: "Hero", cards: "Ah Kd" }, { name: "Villain", cards: "As Kc" }], board })?.isSplit, true);
   assert.equal(renderToStaticMarkup(<HandReplay players={[{ name: "A", cards: "Ah Kd" }, { name: "B", cards: "Ah Kc" }]} board={board} />), "");
 });
