@@ -30,3 +30,18 @@ export const AllFaces: S = {
 export const Sizes: S = {
   render: (a) => <div className="pz-row">{[44, 56, 64, 96, 128].map((w) => <div key={w} className="pz-col"><Card card={a.card} face={a.face} size={w} /><span className="pz-cap">{w} px</span></div>)}</div>,
 };
+
+export const CompactFaces: S = {
+  render: () => (
+    <div className="pz-col">
+      {(["compact", "wide", "row"] as const).map((face) => (
+        <div key={face} className="pz-row">
+          {["As", "Kh", "Qd", "Jc", "Th"].map((card) => (
+            <Card key={card} card={card} face={face} ten="10" size={face === "wide" ? 54 : 36} />
+          ))}
+          <span className="pz-cap">{face}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};

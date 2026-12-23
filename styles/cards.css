@@ -1,5 +1,6 @@
 /* @pokerzon/cards — styles (design: pokerzon-docs design/pokerzon/cards, brand guide 12 Cards).
    Faces: .pzc--bold · .pzc--soft · .pzc--split   Minis: .pzc--tile · .pzc--tag   Backs: .pzb--slogan · .pzb--symbol (+ .pzb--muck)
+   Compact faces: .pzc--compact · .pzc--wide · .pzc--row
    Hands: .pzh--spread · --tight · --fan · --fan-tight   Board: .pzbd   Inline text: .pzi
    Deck: [data-deck="two"] on the card or any ancestor.   Surface: .pz-dark on an ancestor or [data-surface="dark"] on the card.
    Size: --w (card width); height = 1.4 × width.   Suits: Z-cut from 32 px suit height, solid below. */
@@ -30,6 +31,34 @@
 .pzc--soft .ix{position:absolute;left:9%;top:7%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*.05);z-index:2}
 .pzc--soft .ix .rk{position:static;font-size:calc(var(--w)*.52)}.pzc--soft .ix svg{height:calc(var(--w)*.24);width:calc(var(--w)*.24*.94624)}
 .pzc--soft .big{position:absolute;height:calc(var(--w)*.86);width:calc(var(--w)*.86*.94624);right:calc(var(--w)*-.86*.17*.94624);bottom:calc(var(--w)*-.86*.07);--u:var(--tu);--l:var(--tl)}
+
+/* Compact faces, for lists and charts: --compact stands, --wide lies with the cut suit on the right, --row stands
+   on a phone and lies from 40rem (its --w is the standing width; lying it is 1.5 times as wide).
+   The rank is centered in its own field, so a narrow J sits as well as a wide Q; the diamond, the slimmest suit, is a little wider */
+.pzc--compact,.pzc--row{height:calc(var(--w)*1.39)}
+:is(.pzc--compact,.pzc--row) .ix{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.11);z-index:2}
+:is(.pzc--compact,.pzc--row) .ix .rk{position:static;font-size:calc(var(--w)*.61);line-height:1}
+:is(.pzc--compact,.pzc--row) .ix svg{width:calc(var(--w)*.444);height:calc(var(--w)*.472)}
+:is(.pzc--compact,.pzc--row) .big{display:none}
+.pzc--wide{height:calc(var(--w)*.667)}
+.pzc--wide .ix{position:absolute;inset:0 auto 0 calc(var(--w)*.074);width:50%;display:flex;align-items:center;justify-content:center;z-index:2}
+.pzc--wide .ix .rk{position:static;font-size:calc(var(--w)*.407);line-height:1}
+.pzc--wide .ix svg{display:none}
+.pzc--wide .big{display:block;position:absolute;inset:calc(var(--w)*.0185) calc(var(--w)*-.13) auto auto;width:calc(var(--w)*.593);height:calc(var(--w)*.63)}
+.pzc--wide[data-rank="Q"] .ix{left:calc(var(--w)*.0555)}
+.pzc--wide[data-s="diamond"] .big{scale:1.15 1}
+@media (width>=40rem){
+.pzc.pzc--row{width:calc(var(--w)*1.5);height:var(--w)}
+.pzc--row .ix{inset:0 auto 0 calc(var(--w)*.111);width:calc(var(--w)*.75);flex-direction:row}
+.pzc--row .ix svg{display:none}
+.pzc--row .big{display:block;position:absolute;inset:calc(var(--w)*.028) calc(var(--w)*-.194) auto auto;width:calc(var(--w)*.889);height:calc(var(--w)*.944)}
+.pzc--row[data-rank="Q"] .ix{left:calc(var(--w)*.083)}
+.pzc--row[data-s="diamond"] .big{scale:1.15 1}
+}
+
+/* 10 in the place of one letter */
+.pzc .rk--ten{letter-spacing:-.02em;scale:.8 1;transform-origin:left}
+:is(.pzc--compact,.pzc--wide,.pzc--row) .rk--ten{transform-origin:center}
 
 /* Split: colour face cut in two tones by one line; the cut narrows to 65 % on the left; white rank and solid suit */
 .pzc--split{color:#FFFFFF;background:#FFFFFF}.pz-dark .pzc--split,.pzc--split[data-surface="dark"]{background:#0D1112}

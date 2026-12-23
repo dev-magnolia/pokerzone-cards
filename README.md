@@ -12,7 +12,7 @@ Plan and decisions: `pokerzon-docs/docs/dev/CARDS-LIBRARY.md` (D-168). Storybook
 ## Install
 
 ```bash
-npm install github:dev-magnolia/pokerzone-cards#v0.3.0
+npm install github:dev-magnolia/pokerzone-cards#v0.4.0
 ```
 
 The build runs on install (`prepare`). React (≥ 19) is an optional peer dependency — only `@pokerzon/cards/react` needs it.
@@ -23,6 +23,8 @@ The build runs on install (`prepare`). React (≥ 19) is an optional peer depend
 | --- | --- | --- |
 | `@pokerzon/cards` | Core: notation, formatting, helpers, colours, labels | nothing |
 | `@pokerzon/cards/react` | `Card`, `MiniCard`, `CardBack`, `Hand`, `Board`, `FlipCard`, `CardText`, `InlineCard`, `CardsProvider`, `CardsSprite`, `useCardsSettings`, `useCopyHand` | React ≥ 19 |
+| `@pokerzon/cards/hands` | Which hand wins: `comparePokerHands`, `getBestHand`, `getWinChances`, `parseCardList` | nothing |
+| `@pokerzon/cards/replay` | `HandReplay`: a hand to click through (styles: `@pokerzon/cards/replay.css`) | React ≥ 19 |
 | `@pokerzon/cards/svg` | `renderCardSvg`, `renderMiniSvg`, `renderSuitSvg`, `renderBackSvg`, `backFile`; the path data | — |
 | `@pokerzon/cards/dom` | `renderToHtml`, `renderCardsIn`, `defineCardElements`, `cardHtml` …, `installCopyHandler` | — |
 | `@pokerzon/cards/remark` | remark plugin (Markdown / MDX) | — |
@@ -112,6 +114,45 @@ import { CardsProvider, Card, MiniCard, CardBack, Hand, Board, FlipCard, CardTex
 - `useCardsSettings()` reads / changes the settings; `useCopyHand()` copies cards as text.
 - The components render plain markup + CSS (no CSS-in-JS) and work in Server Components; `FlipCard` and the provider are interactive.
 - Many cards on one page: `<CardsProvider sprite>` + `<CardsSprite />` once — the suits are drawn with `<use>`.
+
+### Compact faces and the ten
+
+```tsx
+<Card card="Th" face="compact" ten="10" size={36} />  {/* stands: rank over suit */}
+<Card card="Th" face="wide" ten="10" size={54} />     {/* lies: the cut suit on the right */}
+<Card card="Th" face="row" ten="10" size={36} />      {/* stands on a phone, lies from 40rem (1.5 x size wide) */}
+```
+
+For lists and charts, from the pokerzon.com hand rankings. `ten="10"` writes the ten as on a real card, for beginners; it works on every face. Both are options of `cardHtml` and the other HTML functions too, but not of `/svg`.
+
+## Hand replay
+
+```tsx
+import "@pokerzon/cards/styles.css";
+import "@pokerzon/cards/replay.css";
+import { HandReplay } from "@pokerzon/cards/replay";
+
+<HandReplay
+  players={[{ name: "Me", cards: "Ah As" }, { name: "My friend", cards: "8s 7s", hidden: true }]}
+  board="Ad 9s 6s Ac Ts"
+  notes={["I deal myself a pair of aces.", "Three of a kind.", "Four of them.", "We are all-in.", "A straight flush."]}
+/>
+```
+
+A Hold'em hand of two players, preflop to showdown: the deal, the made hands, the exact chances from the flop on, the winning five (or a split pot). `startStep`, `labels` (other languages), `face`, `ten`, `back` and `deck` are optional. In a Server Component the browser gets only the drawn cards and the player, not the card shapes. The colors are `--pzr-accent`, `--pzr-on-accent` and `--pzr-accent-text`; the rest follows the text color, with `.pz-dark` on an ancestor for a dark page. It returns nothing for a hand that cannot be played (a card twice, not five board cards).
+
+## Which hand wins
+
+```ts
+import { comparePokerHands, getWinChances, parseCardList } from "@pokerzon/cards/hands";
+
+comparePokerHands(["Ah", "Kd"], ["As", "Qc"], ["Ad", "9s", "6h", "3c", "2s"]);
+// { winner: "a", reason: "... the kicker decides: king against queen.", deciding: { a: ["Kd"], b: ["Qc"] }, ... }
+comparePokerHands(handA, handB, board, true);          // Short Deck: a flush beats a full house
+getWinChances(["Ah", "As"], ["8s", "7s"], ["Ad", "9s", "6s"]); // exact, from the flop on: { a, b } in percent
+```
+
+An error (a card twice, the wrong number of cards) comes back as a string.
 
 ## SVG strings
 

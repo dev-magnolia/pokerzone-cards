@@ -40,6 +40,15 @@ export type Surface = "light" | "dark";
 /** Card faces: Bold (default), Soft, Split (highlight). */
 export type Face = "bold" | "soft" | "split";
 
+/**
+ * Compact faces for lists and charts (from about 32 px wide): `compact` stands, `wide` lies with the cut suit on
+ * its right, `row` stands on a phone and lies from 40rem. Not in `/svg`.
+ */
+export type CompactFace = "compact" | "wide" | "row";
+
+/** How a card writes the ten: `T` (default) or `10`, as on a real card. */
+export type Ten = "T" | "10";
+
 /** Hand-history minis: Tile (upright) and Tag (lying). */
 export type MiniShape = "tile" | "tag";
 

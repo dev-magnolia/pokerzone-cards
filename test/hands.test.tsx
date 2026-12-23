@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderToStaticMarkup } from "react-dom/server";
+import { cardHtml } from "../src/dom/index.ts";
+import { comparePokerHands, getBestHand, getWinChances, parseCardList, type HandComparison } from "../src/hands/index.ts";
+import { HandReplay } from "../src/replay/index.tsx";
+
+const list = (text: string) => parseCardList(text)!;
+const compare = (a: string, b: string, board = "", isShortDeck = false) =>
+  comparePokerHands(list(a), list(b), list(board), isShortDeck) as HandComparison;
+
+test("hands: the winner, the reason and the deciding cards", () => {
+  assert.equal(compare("Ah As", "8s 7s", "Ad 9s 6s Ac Ts").winner, "b");
+  const kicker = compare("Ah Kd", "As Qc", "Ad 9s 6h 3c 2s");
+  assert.equal(kicker.winner, "a");
+  assert.deepEqual(kicker.deciding, { a: ["Kd"], b: ["Qc"] });
+  assert.match(kicker.reason, /kicker decides: king against queen/);
+  assert.equal(compare("Ah Kd", "As Kc", "Qs Jd Ts 2c 3h").winner, "split");
+  assert.equal(compare("Ah 2h 3h 4h 5s", "6h 2c 3c 4c 5c").winner, "b");
+  assert.equal(getBestHand(list("As Ks Qs Js 10s")).category, 9);
+});
+
+test("hands: Short Deck, twice the same card, not a card", () => {
+  const flush = "Ah Kh 9h 8h 6h";
+  const fullHouse = "Qs Qd Qc 7s 7d";
+  assert.equal(compare(flush, fullHouse).winner, "b");
+  assert.equal(compare(flush, fullHouse, "", true).winner, "a");
+  assert.equal(typeof comparePokerHands(list("Ah As"), list("Ah Kd"), list("2c 3c 4c")), "string");
+  assert.equal(parseCardList("Ah <b>"), null);
+});
+
+test("hands: exact chances add up to 100", () => {
+  const { a, b } = getWinChances(list("Ah As"), list("8s 7s"), list("Ad 9s 6s"));
+  assert.ok(a > 50 && Math.abs(a + b - 100) < 0.01);
+});
+
+test("cards: 10 for T, and the compact faces", () => {
+  assert.match(cardHtml("Th", { ten: "10" }), /<b class="rk rk--ten">10<\/b>/);
+  assert.match(cardHtml("Qh", { face: "wide" }), /class="pzc pzc--wide" data-s="heart" data-rank="Q"/);
+  assert.match(cardHtml("Qh", { face: "compact" }), /class="pzc pzc--compact" data-s="heart" style/);
+});
+
+test("replay: the server markup, a split pot and a hand it cannot play", () => {
+  const board = "Qs Jd Ts 2c 3h";
+  const html = renderToStaticMarkup(
+    <HandReplay players={[{ name: "Hero", cards: "Ah Kd" }, { name: "Villain", cards: "As Kc" }]} board={board} startStep={4} />
+  );
+  assert.equal((html.match(/class="pzr-appear"> splits</g) ?? []).length, 2);
+  assert.ok(!/wins/.test(html));
+  assert.equal(renderToStaticMarkup(<HandReplay players={[{ name: "A", cards: "Ah Kd" }, { name: "B", cards: "Ah Kc" }]} board={board} />), "");
+});

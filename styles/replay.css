@@ -1,0 +1,72 @@
+/* @pokerzon/cards/replay: the hand replay (.pzr). Load it after styles.css.
+   Colors: --pzr-accent and --pzr-on-accent; the rest follows the text color, so it fits a light and a dark page. */
+.pzr{--pzr-accent:#00E37C;--pzr-on-accent:#05130C;--pzr-accent-text:#04764A;--pzr-line:color-mix(in srgb,currentColor 20%,transparent);
+ --pzr-muted:color-mix(in srgb,currentColor 65%,transparent);
+ container-type:inline-size;display:flex;flex-direction:column;gap:.75rem;font-size:.875rem;line-height:1.25rem}
+.pz-dark .pzr,.pzr.pz-dark{--pzr-accent-text:#00E37C}
+.pzr :is(dl,dd,ol,li,p){margin:0;padding:0;list-style:none}
+.pzr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pzr button:focus-visible{outline:2px solid var(--pzr-accent-text);outline-offset:2px}
+
+/* The two hands beside the board, 10% larger than it; on a phone the board goes under them */
+.pzr-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.5rem}
+.pzr-players{display:contents}
+.pzr-player{display:flex;min-width:0;flex-direction:column;align-items:center;gap:.375rem;text-align:center}
+.pzr-player :is(.pzc,.pzh,.pzflip){--w:min(66px,19.8cqw)!important}
+.pzr-player .pzh{padding:0}
+.pzr-player dt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;transition:color .15s var(--pzr-reveal)}
+.pzr-facts{display:flex;justify-content:center;column-gap:.375rem;min-height:1.25rem;font-size:.75rem;white-space:nowrap;color:var(--pzr-muted)}
+.pzr-chance{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.pzr-board{isolation:isolate;grid-column:span 2;display:flex;justify-content:center;gap:.25rem}
+.pzr-board :is(.pzc,.pzflip){--w:min(60px,18cqw)!important}
+.pzr-board>li{border-radius:.375rem;background:color-mix(in srgb,currentColor 5%,transparent)}.pzr-board>li.is-out{background:none}
+@container (width>=480px){
+.pzr-table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.pzr-player:last-child{order:3}
+.pzr-player :is(.pzc,.pzh,.pzflip){--w:min(83.6px,11cqw)!important}
+.pzr-facts{min-height:2.5rem;flex-direction:column}
+.pzr-board{order:2;grid-column:span 1;margin-top:calc(1.625rem + min(5.3px,.7cqw))}
+.pzr-board :is(.pzc,.pzflip){--w:min(76px,10cqw)!important}
+}
+
+/* The deal: a card lands, the flop slides apart, then the cards turn over */
+.pzr-slide{position:relative}.is-out>.pzr-slide{transition:translate .42s ease-out}
+.pzr-land{visibility:hidden;opacity:0;translate:0 -2rem;transition:opacity .3s ease-out,translate .3s ease-out,visibility .3s}
+.is-out .pzr-land{visibility:visible;opacity:1;translate:0}
+
+/* The showdown: the winning five glow, the rest step back */
+.pzr .pzflip{border-radius:calc(var(--w)*.1);transition:box-shadow .5s var(--pzr-reveal)}
+.pzr-cards{transform-origin:top;transition:scale .5s var(--pzr-reveal) cubic-bezier(.3,1.8,.5,1),opacity .5s var(--pzr-reveal)}
+.is-winner dt{color:var(--pzr-accent-text)}
+.is-winner .pzr-cards{scale:1.04}.is-loser .pzr-cards{opacity:.5}
+.is-winner .pzr-made{font-size:.875rem;font-weight:700;color:var(--pzr-accent-text)}
+:is(.is-winner,.is-showdown .is-winning) .pzflip{box-shadow:0 0 1.375rem color-mix(in srgb,var(--pzr-accent) 75%,transparent)}
+.pzr.is-showdown .is-out:not(.is-winning) .pzr-land{opacity:.35}
+
+.pzr-note{text-align:center;min-height:2.5rem}.pzr-note strong{color:var(--pzr-accent-text)}
+@container (width>=480px){.pzr-note{min-height:1.25rem}}
+.pzr-controls{display:flex;align-items:center;justify-content:center;gap:.5rem}
+.pzr .pzr-previous{display:grid;place-items:center;width:2rem;height:2rem;border:1px solid var(--pzr-line);border-radius:.5rem}
+.pzr-previous:disabled{opacity:.5;cursor:default}
+.pzr-previous svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pzr-steps{display:flex}.pzr-steps button{display:block;padding:.625rem .125rem}
+.pzr-steps button::before{content:"";display:block;width:.75rem;height:.375rem;border-radius:1rem;background:var(--pzr-line);transition:background .15s}
+.pzr-steps button:hover::before{background:var(--pzr-muted)}.pzr-steps button.is-done::before{background:var(--pzr-accent)}
+@container (width>=480px){.pzr-steps button{padding-inline:.25rem}.pzr-steps button::before{width:1.75rem}}
+.pzr .pzr-next{min-width:7.5rem;height:2rem;padding:0 .75rem;border-radius:.5rem;font-weight:600;background:var(--pzr-accent);color:var(--pzr-on-accent)}
+.pzr .pzr-show{align-self:center;padding:.25rem;font-size:.75rem;color:var(--pzr-muted);text-decoration:underline dotted;text-underline-offset:4px}
+.pzr-show:hover{color:inherit}
+.pzr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:no-preference){
+.pzr-appear{animation:pzr-appear .15s var(--pzr-reveal) both}
+/* The button asks for a click: three soft rings, then it rests (under 5 seconds) */
+.pzr-nudge{animation:pzr-nudge 1.5s calc(var(--pzr-land) + .4s) ease-out 3 both}
+}
+@media (prefers-reduced-motion:reduce){.pzr *{transition:none!important}}
+@keyframes pzr-appear{from{opacity:0}}
+@keyframes pzr-nudge{
+0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pzr-accent) 65%,transparent);scale:1}
+25%{scale:1.05}
+70%,100%{box-shadow:0 0 0 .875rem transparent;scale:1}
+}
