@@ -1,6 +1,6 @@
 /**
  * @pokerzon/cards/hands: which hand wins. High poker, the best five of five to seven cards, also with the
- * Short Deck order. A card here is its letter form, "Ah" (`parseCardList` reads it from text).
+ * Short Deck order, and Omaha: with four cards in hand, exactly two of them play with three of the board. A card here is its letter form, "Ah" (`parseCardList` reads it from text).
  */
 const RANKS = "23456789TJQKA";
 const SUITS = "shdc";
@@ -142,6 +142,21 @@ export const getBestHand = (cards: string[], isShortDeck = false) =>
     .map((five) => scoreFive(five, isShortDeck))
     .reduce((best, hand) => (compareScores(hand, best) > 0 ? hand : best));
 
+// Omaha: exactly two of the four cards in hand and exactly three of the board
+export const getBestOmahaHand = (hand: string[], board: string[]) => {
+  const boards = [...combinations(board.map(toCard), 3)];
+  return [...combinations(hand.map(toCard), 2)]
+    .flatMap((two) => boards.map((three) => scoreFive([...two, ...three], false)))
+    .reduce((best, five) => (compareScores(five, best) > 0 ? five : best));
+};
+
+const OMAHA_HAND_SIZE = 4;
+
+const getBestOnBoard = (hand: string[], board: string[], isShortDeck = false) =>
+  hand.length === OMAHA_HAND_SIZE
+    ? getBestOmahaHand(hand, board)
+    : getBestHand([...hand, ...board], isShortDeck);
+
 const HAND_NAMES: Record<HandCategory, { a: string; same: string }> = {
   "High card": { a: "only a high card", same: "high card" },
   "One pair": { a: "a pair", same: "pair" },
@@ -180,7 +195,8 @@ function getReason(a: Best, b: Best) {
     : `Both have the same ${name.same}, so the kicker decides: ${ranks}.`;
 }
 
-// Two cards each and a board of three to five, or five cards each and no board. An error as a string
+// Two cards each (four in Omaha) and a board of three to five, or five cards each and no board. An error as
+// a string
 export function comparePokerHands(
   handA: string[],
   handB: string[],
@@ -194,14 +210,16 @@ export function comparePokerHands(
     return "Short Deck has no cards below the six.";
   }
   if (handA.length !== handB.length) return "Both hands need the same number of cards.";
-  const isHoldem = handA.length === 2 && board.length >= 3 && board.length <= 5;
+  const hasBoard = board.length >= 3 && board.length <= 5;
+  const isHoldem = handA.length === 2 && hasBoard;
+  const isOmaha = handA.length === OMAHA_HAND_SIZE && hasBoard && !isShortDeck;
   const isFiveCards = handA.length === 5 && !board.length;
-  if (!isHoldem && !isFiveCards) {
-    return "Give two cards for each hand and three to five for the board, or five for each hand and no board.";
+  if (!isHoldem && !isOmaha && !isFiveCards) {
+    return "Give two cards for each hand (four in Omaha) and three to five for the board, or five for each hand and no board.";
   }
 
-  const a = getBestHand([...handA, ...board], isShortDeck);
-  const b = getBestHand([...handB, ...board], isShortDeck);
+  const a = getBestOnBoard(handA, board, isShortDeck);
+  const b = getBestOnBoard(handB, board, isShortDeck);
   const difference = compareScores(a, b);
   return {
     winner: difference > 0 ? "a" : difference < 0 ? "b" : "split",
@@ -229,8 +247,8 @@ export function getWinChances(handA: string[], handB: string[], board: string[])
   for (const cards of combinations(left, 5 - board.length)) {
     const full = [...board, ...cards.map(({ text }) => text)];
     const difference = compareScores(
-      getBestHand([...handA, ...full]),
-      getBestHand([...handB, ...full])
+      getBestOnBoard(handA, full),
+      getBestOnBoard(handB, full)
     );
     runouts++;
     wins += difference > 0 ? 1 : difference < 0 ? 0 : 0.5;
