@@ -257,3 +257,12 @@ export function getWinChances(handA: string[], handB: string[], board: string[])
   const a = Math.round((wins / runouts) * 1000) / 10;
   return { a, b: Math.round((100 - a) * 10) / 10 };
 }
+
+export {
+  compareLowHands,
+  getBestLowHand,
+  getBestOmahaLowHand,
+  type LowComparison,
+  type LowGame,
+  type LowHand,
+} from "./low.ts";
