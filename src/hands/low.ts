@@ -173,7 +173,7 @@ function getLowReason(a: LowHand, b: LowHand, game: LowGame) {
     return index ? `The same ${low.name.toLowerCase()}, so the next card decides: ${ranks}.` : `The lower one wins: ${ranks}.`;
   }
   return index
-    ? `The same down to the ${["", "second", "third", "fourth", "fifth"][index]} card, and there the lower one wins: ${ranks}.`
+    ? `${index > 1 ? "The top cards are" : "The top card is"} the same, so the ${["", "second", "third", "fourth", "fifth"][index]} one decides: ${ranks}.`
     : `The lower top card wins: ${ranks}.`;
 }
 

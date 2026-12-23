@@ -18,7 +18,7 @@ test("badugi: the most cards of different ranks and suits, then the lowest", () 
   const close = compareLowHands(list("7s 4h 2d Ac"), list("7h 4s 3d Ac"), "badugi");
   assert.equal(close.winner, "a");
   assert.deepEqual(close.deciding, { a: ["2d"], b: ["3d"] });
-  assert.match(close.reason, /third card.*two against three/);
+  assert.match(close.reason, /^The top cards are the same, so the third one decides: two against three/);
 });
 
 test("deuce-to-seven: the ace is high, straights and flushes count against you", () => {
