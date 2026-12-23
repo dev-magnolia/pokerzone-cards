@@ -35,12 +35,12 @@
 /* Compact faces, for lists and charts: --compact stands, --wide lies with the cut suit on the right, --row stands
    on a phone and lies from 40rem (its --w is the standing width; lying it is 1.5 times as wide).
    The rank is centered in its own field, so a narrow J sits as well as a wide Q; the diamond, the slimmest suit, is a little wider */
-.pzc--compact,.pzc--row{height:calc(var(--w)*1.39)}
+.pzc--compact,.pzc--row{height:calc(var(--w)*1.39);border-radius:calc(var(--w)*.178)}
 :is(.pzc--compact,.pzc--row) .ix{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.11);z-index:2}
 :is(.pzc--compact,.pzc--row) .ix .rk{position:static;font-size:calc(var(--w)*.61);line-height:1}
 :is(.pzc--compact,.pzc--row) .ix svg{width:calc(var(--w)*.444);height:calc(var(--w)*.472)}
 :is(.pzc--compact,.pzc--row) .big{display:none}
-.pzc--wide{height:calc(var(--w)*.667)}
+.pzc--wide{height:calc(var(--w)*.667);border-radius:calc(var(--w)*.119)}
 .pzc--wide .ix{position:absolute;inset:0 auto 0 calc(var(--w)*.074);width:50%;display:flex;align-items:center;justify-content:center;z-index:2}
 .pzc--wide .ix .rk{position:static;font-size:calc(var(--w)*.407);line-height:1}
 .pzc--wide .ix svg{display:none}
