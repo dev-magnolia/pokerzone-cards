@@ -1,6 +1,6 @@
 {
   "name": "@pokerzon/cards",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "PokerZON playing cards: card notation ([As Kd], {Th 7c}, A\u2660, 10/T, x = unknown suit) parsing and formatting, helpers, SVG rendering, React components, Markdown/HTML plugins and a DOM layer.",
   "keywords": [
     "poker",
@@ -44,6 +44,18 @@
       "types": "./dist/dom/index.d.ts",
       "import": "./dist/dom/index.js"
     },
+    "./hands": {
+      "types": "./dist/hands/index.d.ts",
+      "import": "./dist/hands/index.js"
+    },
+    "./replay": {
+      "types": "./dist/replay/index.d.ts",
+      "import": "./dist/replay/index.js"
+    },
+    "./replay/player": {
+      "types": "./dist/replay/player.d.ts",
+      "import": "./dist/replay/player.js"
+    },
     "./remark": {
       "types": "./dist/plugins/remark.d.ts",
       "import": "./dist/plugins/remark.js"
@@ -53,6 +65,7 @@
       "import": "./dist/plugins/rehype.js"
     },
     "./styles.css": "./styles/cards.css",
+    "./replay.css": "./styles/replay.css",
     "./themes/*": "./styles/themes/*",
     "./backs/*": "./backs/*",
     "./fonts/*": "./fonts/*",

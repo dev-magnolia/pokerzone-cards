@@ -4,7 +4,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toCards } from "../core/parse.ts";
-import type { BackVariant, CardInput, CardsInput, Deck, Face, HandLayout, MiniShape, Surface } from "../core/types.ts";
+import type { BackVariant, CardInput, CardsInput, CompactFace, Deck, Face, HandLayout, MiniShape, Surface, Ten } from "../core/types.ts";
 import type { Locale } from "../core/labels.ts";
 import { formatCards } from "../core/format.ts";
 import {
@@ -79,7 +79,9 @@ function stripUndefined<T extends object>(o: T): T {
 
 export interface CardProps {
   card: CardInput;
-  face?: Face;
+  face?: Face | CompactFace;
+  /** How the ten is written: `T` (default) or `10`. */
+  ten?: Ten;
   /** Width in px (default 64). */
   size?: number;
   deck?: Deck;
@@ -131,7 +133,9 @@ export function MiniCard({ card, ...rest }: MiniCardProps) {
 export interface HandProps {
   cards: CardsInput;
   layout?: HandLayout;
-  face?: Face;
+  face?: Face | CompactFace;
+  /** How the ten is written: `T` (default) or `10`. */
+  ten?: Ten;
   size?: number;
   /** Show the backs (an opponent's hidden cards). */
   faceDown?: boolean;
@@ -150,7 +154,9 @@ export function Hand({ cards, face, size, ...rest }: HandProps) {
 
 export interface BoardProps {
   cards: CardsInput;
-  face?: Face;
+  face?: Face | CompactFace;
+  /** How the ten is written: `T` (default) or `10`. */
+  ten?: Ten;
   size?: number;
   /** Number of places (default 5). */
   slots?: number;
@@ -170,7 +176,9 @@ export interface FlipCardProps {
   card: CardInput;
   /** Face up. */
   open: boolean;
-  face?: Face;
+  face?: Face | CompactFace;
+  /** How the ten is written: `T` (default) or `10`. */
+  ten?: Ten;
   back?: BackVariant;
   size?: number;
   deck?: Deck;

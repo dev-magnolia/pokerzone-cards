@@ -3,7 +3,7 @@ import { cardKey, formatCard } from "../core/format.ts";
 import { cardLabel, cardsLabel, type Locale } from "../core/labels.ts";
 import { toCard, toCards } from "../core/parse.ts";
 import { tokenize, type TokenizeOptions } from "../core/tokenize.ts";
-import type { BackVariant, Card, CardInput, CardsInput, Deck, Face, HandLayout, MiniShape, Suit, Surface } from "../core/types.ts";
+import type { BackVariant, Card, CardInput, CardsInput, CompactFace, Deck, Face, HandLayout, MiniShape, Suit, Surface, Ten } from "../core/types.ts";
 import { SUIT_PATHS, UNKNOWN_SUIT_PATH, VIEWBOX } from "../generated/shapes.ts";
 import { h, type Child, type VNode } from "./vnode.ts";
 
@@ -54,6 +54,7 @@ function base(card: Card, extraClass: string, o: CommonOptions, style?: string) 
   return {
     class: cls("pzc", extraClass, o.className),
     "data-s": suitName(card.suit),
+    "data-rank": extraClass === "pzc--wide" || extraClass === "pzc--row" ? card.rank : undefined,
     "data-deck": o.deck,
     "data-surface": o.surface,
     style,
@@ -63,8 +64,10 @@ function base(card: Card, extraClass: string, o: CommonOptions, style?: string) 
 }
 
 export interface CardOptions extends CommonOptions {
-  face?: Face;
-  /** Card width in px (default 64; smallest recommended 44). */
+  face?: Face | CompactFace;
+  /** How the ten is written: `T` (default) or `10`. */
+  ten?: Ten;
+  /** Card width in px (default 64; smallest recommended 44, for the compact faces 32). */
   width?: number;
   /** For an unknown card (`Xx`): the back to show. */
   back?: BackVariant;
@@ -75,20 +78,22 @@ export function cardNode(input: CardInput, o: CardOptions = {}): VNode {
   const card = toCard(input);
   const { face = "bold", width = 64 } = o;
   if (card.rank === null && card.suit === null) return backNode({ ...o, variant: o.back });
-  const rank = card.rank ?? "?";
+  const isTen = card.rank === "T" && o.ten === "10";
+  const rank = isTen ? "10" : (card.rank ?? "?");
+  const rk = isTen ? "rk rk--ten" : "rk";
   const style = `--w:${width}px`;
   const sp = o.sprite;
-  if (face === "soft") {
-    return h("span", base(card, "pzc--soft", o, style),
-      h("span", { class: "ix" }, h("b", { class: "rk" }, rank), suitNode(card.suit, { sprite: sp })),
+  if (face !== "bold" && face !== "split") {
+    return h("span", base(card, `pzc--${face}`, o, style),
+      h("span", { class: "ix" }, h("b", { class: rk }, rank), suitNode(card.suit, { sprite: sp })),
       suitNode(card.suit, { cut: true, className: "big", sprite: sp }));
   }
   if (face === "split") {
     return h("span", base(card, "pzc--split", o, style),
-      h("i", { class: "fu" }), h("i", { class: "fl" }), h("b", { class: "rk" }, rank),
+      h("i", { class: "fu" }), h("i", { class: "fl" }), h("b", { class: rk }, rank),
       suitNode(card.suit, { className: "br", sprite: sp }));
   }
-  return h("span", base(card, "pzc--bold", o, style), h("b", { class: "rk" }, rank), suitNode(card.suit, { cut: true, className: "big", sprite: sp }));
+  return h("span", base(card, "pzc--bold", o, style), h("b", { class: rk }, rank), suitNode(card.suit, { cut: true, className: "big", sprite: sp }));
 }
 
 export interface BackOptions extends CommonOptions {
@@ -173,7 +178,7 @@ export type TextMode = "tag" | "tile" | "inline" | "cards";
 export interface TextOptions extends CommonOptions, TokenizeOptions {
   /** `tag` (default) / `tile`: minis · `inline`: coloured text (A♠) · `cards`: card faces. */
   mode?: TextMode;
-  face?: Face;
+  face?: Face | CompactFace;
   /** Card width for `mode: "cards"` (default 44). */
   width?: number;
   /** Minis in the Split look. */

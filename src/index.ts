@@ -3,7 +3,7 @@
  * Rendering: `@pokerzon/cards/svg`, `/react`, `/dom`, `/remark`, `/rehype`; styles: `@pokerzon/cards/styles.css`.
  */
 export type {
-  Rank, Suit, Card, CardGroup, Segment, Bracket, Deck, Surface, Face, MiniShape, BackVariant, HandLayout, Game,
+  Rank, Suit, Card, CardGroup, Segment, Bracket, Deck, Surface, Face, CompactFace, Ten, MiniShape, BackVariant, HandLayout, Game,
   CardInput, CardsInput,
 } from "./core/types.ts";
 export type { CardsData, ColourKey, Tones } from "./core/data-types.ts";
@@ -17,4 +17,4 @@ export {
 export { findDuplicates, validateHand, splitBoard, streetOf, compareRank, sortCards, GAME_CARDS, type HandError } from "./core/validate.ts";
 export { suitColour, suitColourKey, COLOURS, type Tone } from "./core/colours.ts";
 export { cardLabel, cardsLabel, type Locale } from "./core/labels.ts";
-export const VERSION = "0.2.1";
+export const VERSION = "0.4.0";
