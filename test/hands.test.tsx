@@ -57,6 +57,17 @@ test("cards: 10 for T, and the compact faces", () => {
   assert.match(cardHtml("Qh", { face: "compact" }), /class="pzc pzc--compact" data-s="heart" style/);
 });
 
+test("replay: the next street waits face down", () => {
+  const count = (startStep: number) => {
+    const html = renderToStaticMarkup(
+      <HandReplay players={[{ name: "Hero", cards: "Ah Kd" }, { name: "Villain", cards: "Qs Qc" }]} board="2c 7d 9s Jh 3c" startStep={startStep} />
+    );
+    const cards = html.slice(html.indexOf("pzr-board")).split("<li").slice(1, 6);
+    return [cards.filter((card) => card.includes("is-out")).length, cards.filter((card) => card.includes("is-open")).length];
+  };
+  assert.deepEqual([1, 2, 3, 4].map(count), [[4, 3], [5, 4], [5, 5], [5, 5]]);
+});
+
 test("replay: the server markup, a split pot and a hand it cannot play", () => {
   const board = "Qs Jd Ts 2c 3h";
   const html = renderToStaticMarkup(

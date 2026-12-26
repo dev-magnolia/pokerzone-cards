@@ -30,7 +30,7 @@ export interface ReplayLabels {
 }
 
 const LABELS: ReplayLabels = {
-  next: ["Show the flop", "Deal the turn", "Deal the river", "Show the cards", "Replay"],
+  next: ["Show the flop", "Show the turn", "Show the river", "Show the cards", "Replay"],
   previous: "Previous step",
   wins: "wins",
   splits: "splits",
@@ -51,10 +51,11 @@ export interface ReplayPlayerProps {
 
 const BOARD_CARDS = [0, 3, 4, 5, 5];
 
-// In milliseconds. The flop lands as one pile on the first place, slides apart to the right and waits
-// face down; the turn and the river land on their own place and turn over
+// In milliseconds. The next street always waits face down: the flop lands as one pile on the first place and slides
+// apart to the right, the turn and the river land on their own place once the street before them is face up
 const FLIP_TIME = 600;
-const STREET_TIME = 1000;
+const FLIP_AFTER_LANDING = 480;
+const NEXT_STREET_AFTER = 200;
 const SPREAD_AFTER = 380;
 const LAND_TIME = SPREAD_AFTER + 420;
 
@@ -118,17 +119,36 @@ export function ReplayPlayer({ players, board, steps, isSplit, startStep = 0, la
     };
   }, [isFlopOut]);
 
-  // The texts wait until the new cards are face up
+  // How many cards of the board are on the table at a step, with the ones that wait face down
+  const getOutCount = (at: number, isFlopThere: boolean) =>
+    at ? BOARD_CARDS[Math.min(at + 1, 3)]! : isFlopThere ? BOARD_CARDS[1]! : 0;
+  const outBefore = getOutCount(from, wasFlopOut);
+  const outNow = getOutCount(step, isFlopOut);
   const landTime = wasFlopOut ? 0 : LAND_TIME;
-  const getDealTime = (to: number) =>
-    to > from ? (to - from) * STREET_TIME + (from ? 0 : landTime + FLIP_TIME - STREET_TIME) : 0;
-  const dealTime = getDealTime(Math.min(step, 3));
+  // When each card lands and turns over, street by street
+  const landAt: number[] = [];
+  const flipAt: number[] = [];
+  let dealTime = 0;
+  for (let street = from + 1; street <= Math.min(step, 3); street++) {
+    const first = BOARD_CARDS[street - 1]!;
+    const isWaiting = first < outBefore;
+    const flip = dealTime + (isWaiting ? 0 : street === 1 ? LAND_TIME : FLIP_AFTER_LANDING);
+    for (let index = first; index < BOARD_CARDS[street]!; index++) {
+      if (!isWaiting) landAt[index] = dealTime;
+      flipAt[index] = flip + (index - first) * 90;
+    }
+    dealTime = flip + FLIP_TIME;
+  }
+  for (let index = Math.max(outBefore, BOARD_CARDS[step] ?? 0); index < outNow; index++)
+    landAt[index] = dealTime && dealTime + NEXT_STREET_AFTER;
+  // The texts wait until the new cards are face up
   const revealTime = dealTime + (isShowdown && from < step ? 450 : 0);
+  const hasNotes = steps.some(({ note }) => note);
 
   return (
     <div
       ref={ref}
-      className={cls("pzr", isShowdown && "is-showdown", className)}
+      className={cls("pzr", isShowdown && "is-showdown", hasNotes && "has-notes", className)}
       style={{ "--pzr-reveal": `${revealTime}ms`, "--pzr-land": `${landTime}ms` } as CSSProperties}
     >
       <div className="pzr-table">
@@ -163,42 +183,45 @@ export function ReplayPlayer({ players, board, steps, isSplit, startStep = 0, la
             );
           })}
         </dl>
-        <ol className="pzr-board" aria-label={text.board}>
-          {board.map(({ face, back, isInWinningHand }, index) => {
-            const street = Math.max(index - 1, 1);
-            const isFlop = street === 1;
-            const isFaceUp = index < BOARD_CARDS[step]!;
-            const isOut = isFaceUp || (isFlop && isFlopOut);
-            const isLanding = isFlop ? isFlopOut && !wasFlopOut : isFaceUp && street > from;
-            const start = isFlop ? 0 : getDealTime(street - 1);
-            const pile = isFlop ? index : 0;
-            const flipDelay = isFlop ? landTime + pile * 90 : start + 480;
-            return (
-              <li key={index} className={cls(isOut && "is-out", isInWinningHand && "is-winning")}>
-                <div
-                  className="pzr-slide"
-                  style={{
-                    zIndex: board.length - index,
-                    translate: isOut ? "0" : `calc(${-pile} * (100% + 0.25rem))`,
-                    transitionDelay: `${isLanding ? start + SPREAD_AFTER : 0}ms`,
-                  }}
-                >
+        <div className="pzr-middle">
+          <p className="pzr-street" aria-hidden="true">
+            <span key={step} className="pzr-appear">{steps[step]!.label}</span>
+          </p>
+          <ol className="pzr-board" aria-label={text.board}>
+            {board.map(({ face, back, isInWinningHand }, index) => {
+              const isFaceUp = index < BOARD_CARDS[step]!;
+              const isOut = index < outNow;
+              const land = landAt[index];
+              const pile = index < BOARD_CARDS[1]! ? index : 0;
+              return (
+                <li key={index} className={cls(isOut && "is-out", isInWinningHand && "is-winning")}>
                   <div
-                    className="pzr-land"
-                    aria-hidden={!isOut}
-                    style={{ transitionDelay: `${isLanding ? start : isShowdown ? revealTime : 0}ms` }}
+                    className="pzr-slide"
+                    style={{
+                      zIndex: board.length - index,
+                      translate: isOut ? "0" : `calc(${-pile} * (100% + 0.25rem))`,
+                      transitionDelay: `${land === undefined ? 0 : land + SPREAD_AFTER}ms`,
+                    }}
                   >
-                    <ReplayFlipCard face={face} back={back} isOpen={isFaceUp} delay={isFaceUp && street > from ? flipDelay : 0} />
+                    <div
+                      className="pzr-land"
+                      aria-hidden={!isOut}
+                      style={{ transitionDelay: `${land ?? (isShowdown ? revealTime : 0)}ms` }}
+                    >
+                      <ReplayFlipCard face={face} back={back} isOpen={isFaceUp} delay={flipAt[index]} />
+                    </div>
                   </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
-      <p className="pzr-note" aria-live={isTouched ? "polite" : "off"}>
+      {/* The street stands over the board: without a text of its own a step takes no room here */}
+      <p className={hasNotes ? "pzr-note" : "pzr-sr"} aria-live={isTouched ? "polite" : "off"}>
         <span key={step} className="pzr-appear">
-          <strong>{steps[step]!.label}.</strong> {steps[step]!.note}
+          <span className="pzr-sr">{steps[step]!.label}. </span>
+          {steps[step]!.note}
           {isShowdown && (
             <span className="pzr-sr">
               {" "}
