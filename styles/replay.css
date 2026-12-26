@@ -18,6 +18,9 @@
 .pzr-facts{display:flex;justify-content:center;column-gap:.375rem;min-height:1.25rem;font-size:.75rem;white-space:nowrap}
 .pzr-made{color:var(--pzr-muted)}
 .pzr-chance{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+/* The street over the board, as high as the names over the hands */
+.pzr-middle{grid-column:span 2;display:flex;flex-direction:column;gap:.375rem}
+.pzr-street{text-align:center;font-weight:700;color:var(--pzr-accent-text)}
 .pzr-board{isolation:isolate;grid-column:span 2;display:flex;justify-content:center;gap:.25rem}
 .pzr-board :is(.pzc,.pzflip){--w:min(60px,18cqw)!important}
 .pzr-board>li{border-radius:.375rem;background:color-mix(in srgb,currentColor 5%,transparent)}.pzr-board>li.is-out{background:none}
@@ -26,7 +29,8 @@
 .pzr-player:last-child{order:3}
 .pzr-player :is(.pzc,.pzh,.pzflip){--w:min(83.6px,11cqw)!important}
 .pzr-facts{min-height:2.5rem;flex-direction:column}
-.pzr .pzr-board{order:2;grid-column:span 1;margin-top:calc(1.625rem + min(5.3px,.7cqw))}
+.pzr-middle{order:2;grid-column:span 1;gap:calc(.375rem + min(5.3px,.7cqw))}
+.pzr .pzr-table>.pzr-board{order:2;grid-column:span 1;margin-top:calc(1.625rem + min(5.3px,.7cqw))}
 .pzr-board :is(.pzc,.pzflip){--w:min(76px,10cqw)!important}
 }
 
@@ -44,7 +48,7 @@
 :is(.is-winner,.is-showdown .is-winning) .pzflip{box-shadow:0 0 1.375rem color-mix(in srgb,var(--pzr-accent) 75%,transparent)}
 .pzr.is-showdown .is-out:not(.is-winning) .pzr-land{opacity:.35}
 
-.pzr-note{text-align:center;min-height:2.5rem}.pzr-note strong{color:var(--pzr-accent-text)}
+.pzr-note{text-align:center;min-height:2.5rem}
 @container (width>=480px){.pzr-note{min-height:1.25rem}}
 .pzr-controls{display:flex;align-items:center;justify-content:center;gap:.5rem}
 .pzr .pzr-previous{display:grid;place-items:center;width:2rem;height:2rem;border:1px solid var(--pzr-line);border-radius:.5rem}
